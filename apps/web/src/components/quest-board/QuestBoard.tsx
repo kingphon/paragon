@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { QuestCard } from './QuestCard';
 import { QuestFormDialog } from './QuestFormDialog';
 import { trpc } from '@/lib/trpc';
+import { useAnimationSettings } from '@/hooks/useAnimationSettings';
 import type { QuestStatus } from 'shared';
 
 const STATUS_TABS: { label: string; value: QuestStatus | undefined }[] = [
@@ -13,6 +15,7 @@ const STATUS_TABS: { label: string; value: QuestStatus | undefined }[] = [
 ];
 
 export function QuestBoard() {
+  const { animationsEnabled } = useAnimationSettings();
   const [statusFilter, setStatusFilter] = useState<QuestStatus | undefined>(
     'active',
   );
@@ -60,18 +63,28 @@ export function QuestBoard() {
         </div>
       ) : quests && quests.length > 0 ? (
         <div className="space-y-2">
-          {quests.map((quest) => (
-            <QuestCard
-              key={quest.id}
-              id={quest.id}
-              title={quest.title}
-              rank={quest.rank}
-              xpReward={quest.xpReward}
-              status={quest.status}
-              dueDate={quest.dueDate?.toString() ?? null}
-              isRestQuest={quest.isRestQuest}
-            />
-          ))}
+          <AnimatePresence mode="popLayout">
+            {quests.map((quest) => (
+              <motion.div
+                key={quest.id}
+                layout={animationsEnabled}
+                initial={animationsEnabled ? { opacity: 0, x: -20 } : false}
+                animate={{ opacity: 1, x: 0 }}
+                exit={animationsEnabled ? { opacity: 0, x: 50 } : undefined}
+                transition={{ duration: 0.25 }}
+              >
+                <QuestCard
+                  id={quest.id}
+                  title={quest.title}
+                  rank={quest.rank}
+                  xpReward={quest.xpReward}
+                  status={quest.status}
+                  dueDate={quest.dueDate?.toString() ?? null}
+                  isRestQuest={quest.isRestQuest}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       ) : (
         <div className="py-12 text-center">

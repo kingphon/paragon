@@ -13,6 +13,8 @@ import { QuestDetailPage } from './pages/QuestDetailPage';
 import { PlayerProfilePage } from './pages/PlayerProfilePage';
 import { SeasonHistoryPage } from './pages/SeasonHistoryPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SoundProvider } from './providers/SoundProvider';
+import { GameEffectsProvider } from './providers/GameEffectsProvider';
 
 export default function App() {
   const [queryClient] = useState(
@@ -28,23 +30,27 @@ export default function App() {
   return (
     <trpc.Provider client={trpcClient} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/auth/callback" element={<AuthCallback />} />
-            <Route element={<ProtectedRoute />}>
-              <Route element={<AppLayout />}>
-                <Route index element={<Navigate to="/quests" replace />} />
-                <Route path="/quests" element={<QuestBoardPage />} />
-                <Route path="/quests/:id" element={<QuestDetailPage />} />
-                <Route path="/profile" element={<PlayerProfilePage />} />
-                <Route path="/seasons" element={<SeasonHistoryPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-              </Route>
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <SoundProvider>
+          <GameEffectsProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/auth/callback" element={<AuthCallback />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppLayout />}>
+                    <Route index element={<Navigate to="/quests" replace />} />
+                    <Route path="/quests" element={<QuestBoardPage />} />
+                    <Route path="/quests/:id" element={<QuestDetailPage />} />
+                    <Route path="/profile" element={<PlayerProfilePage />} />
+                    <Route path="/seasons" element={<SeasonHistoryPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                  </Route>
+                </Route>
+              </Routes>
+            </BrowserRouter>
+          </GameEffectsProvider>
+        </SoundProvider>
         <Toaster
           theme="dark"
           toastOptions={{

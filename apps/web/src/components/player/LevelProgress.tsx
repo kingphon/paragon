@@ -15,7 +15,19 @@ export function LevelProgress({ level, xpProgress, xpToNextLevel }: LevelProgres
           {xpToNextLevel > 0 ? `${xpToNextLevel} XP to next` : 'Max level'}
         </span>
       </div>
-      <Progress value={xpProgress} className="mt-2 h-2" />
+      <div className="relative mt-2">
+        <Progress value={xpProgress} className="h-2" />
+        {xpProgress > 0 && (
+          <div
+            className="absolute left-0 top-0 h-2 rounded-full"
+            style={{
+              width: `${xpProgress}%`,
+              boxShadow: '0 0 8px rgba(212, 160, 23, 0.4)',
+              background: 'rgba(212, 160, 23, 0.05)',
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

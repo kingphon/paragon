@@ -1,3 +1,4 @@
+import { useRef, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
@@ -10,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RankBadge } from './RankBadge';
 import { trpc } from '@/lib/trpc';
+import { useGameEffects } from '@/providers/GameEffectsProvider';
 import type { QuestRank, QuestStatus } from 'shared';
 
 interface QuestCardProps {
@@ -33,12 +35,12 @@ export function QuestCard({
 }: QuestCardProps) {
   const navigate = useNavigate();
   const utils = trpc.useUtils();
+  const { triggerQuestComplete } = useGameEffects();
+  const clickPosRef = useRef({ x: 0, y: 0 });
 
   const completeMutation = trpc.quest.complete.useMutation({
     onSuccess: (data) => {
-      toast.success(`+${data.xpGained} XP earned!`);
-      if (data.leveledUp) toast.success(`Level up! You are now Level ${data.newLevel}!`);
-      if (data.seasonCompleted) toast.success('Season complete! Badge earned!');
+      triggerQuestComplete(data, clickPosRef.current);
       utils.quest.list.invalidate();
       utils.season.getCurrent.invalidate();
       utils.player.getProfile.invalidate();
@@ -73,6 +75,12 @@ export function QuestCard({
     return `${diffDays}d`;
   };
 
+  function handleComplete(e: MouseEvent) {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    clickPosRef.current = { x: rect.left, y: rect.top };
+    completeMutation.mutate({ id });
+  }
+
   return (
     <Card className="flex items-center gap-3 border-rpg-border/20 p-3 transition-colors hover:border-rpg-border/40">
       <RankBadge rank={rank} />
@@ -90,7 +98,7 @@ export function QuestCard({
         <Button
           size="sm"
           variant="outline"
-          onClick={() => completeMutation.mutate({ id })}
+          onClick={handleComplete}
           disabled={completeMutation.isPending}
           className="shrink-0 border-rpg-gold/30 text-rpg-gold hover:bg-rpg-gold/10"
         >
