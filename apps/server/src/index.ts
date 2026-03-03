@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { serveStatic } from 'hono/bun';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { appRouter } from './trpc/router';
 import { createContext } from './trpc/context';
@@ -27,6 +28,12 @@ app.use('/trpc/*', async (c) => {
   });
   return response;
 });
+
+// Serve static frontend assets in production
+if (process.env.NODE_ENV === 'production') {
+  app.use('/assets/*', serveStatic({ root: '../web/dist' }));
+  app.get('*', serveStatic({ root: '../web/dist', path: 'index.html' }));
+}
 
 export type { AppRouter } from './trpc/router';
 
