@@ -9,6 +9,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
       '@shared': path.resolve(__dirname, '../../packages/shared/src'),
+      '@server': path.resolve(__dirname, '../../apps/server/src'),
     },
   },
 });

@@ -1,30 +1,61 @@
-import { QUEST_RANKS, QUEST_XP, RANK_COLORS } from 'shared';
+import { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'sonner';
+import { trpc, createTRPCClient } from './lib/trpc';
+import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import { AppLayout } from './components/layout/AppLayout';
+import { LoginPage } from './pages/LoginPage';
+import { SignupPage } from './pages/SignupPage';
+import { AuthCallback } from './components/auth/AuthCallback';
+import { QuestBoardPage } from './pages/QuestBoardPage';
+import { QuestDetailPage } from './pages/QuestDetailPage';
+import { PlayerProfilePage } from './pages/PlayerProfilePage';
+import { SeasonHistoryPage } from './pages/SeasonHistoryPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 export default function App() {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { staleTime: 30_000, retry: 1 },
+        },
+      }),
+  );
+  const [trpcClient] = useState(() => createTRPCClient());
+
   return (
-    <div className="min-h-screen bg-rpg-bg text-rpg-parchment flex flex-col items-center justify-center p-8">
-      <h1 className="font-heading text-5xl text-rpg-gold mb-4">QuestLog</h1>
-      <p className="font-body text-lg text-rpg-parchment/70 mb-8">
-        Your RPG Task Manager
-      </p>
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-        {QUEST_RANKS.map((rank) => (
-          <div
-            key={rank}
-            className="flex flex-col items-center gap-1 rounded-lg border border-rpg-border/30 bg-rpg-dark/50 px-4 py-3"
-          >
-            <span
-              className="font-heading text-2xl font-bold"
-              style={{ color: RANK_COLORS[rank] }}
-            >
-              {rank}
-            </span>
-            <span className="font-body text-sm text-rpg-parchment/50">
-              {QUEST_XP[rank]} XP
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppLayout />}>
+                <Route index element={<Navigate to="/quests" replace />} />
+                <Route path="/quests" element={<QuestBoardPage />} />
+                <Route path="/quests/:id" element={<QuestDetailPage />} />
+                <Route path="/profile" element={<PlayerProfilePage />} />
+                <Route path="/seasons" element={<SeasonHistoryPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </BrowserRouter>
+        <Toaster
+          theme="dark"
+          toastOptions={{
+            style: {
+              background: '#1A0F0A',
+              border: '1px solid #C89A3C33',
+              color: '#F4E4C1',
+            },
+          }}
+        />
+      </QueryClientProvider>
+    </trpc.Provider>
   );
 }
