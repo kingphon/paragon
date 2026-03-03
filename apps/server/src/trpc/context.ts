@@ -1,9 +1,8 @@
-import type { Context as HonoContext } from 'hono';
 import { supabaseAuth } from '../lib/supabase';
 import { db } from '../db';
 
-export async function createContext({ req }: { req: HonoContext['req'] }) {
-  const authHeader = req.header('authorization');
+export async function createContext({ req }: { req: Request }) {
+  const authHeader = req.headers.get('authorization');
   let user = null;
 
   if (authHeader?.startsWith('Bearer ')) {
